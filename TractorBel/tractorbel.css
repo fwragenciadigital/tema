@@ -3101,3 +3101,19 @@ body.tb26-active #tb26-footer .tb26-footer__payment-brand--sprite .tb26-footer__
 body.tb26-active #tb26-footer .tb26-footer__payment-brand--sprite .tb26-footer__payment-label{
   position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
 }
+
+/* TractorBel v1.28.4 — controles oficiais do carrinho lateral e marcas mobile. */
+.tb26-brands__status{display:none!important}
+.tb26-cart-drawer__edit{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;min-width:0}
+.tb26-cart-drawer__quantity{display:inline-flex;align-items:center;flex:0 0 auto;border:1px solid #d9d9d9;border-radius:5px;overflow:hidden;background:#fff}
+.tb26-cart-drawer__action{appearance:none;display:inline-flex;align-items:center;justify-content:center;min-width:38px;min-height:38px;margin:0;padding:0 8px;border:0;border-radius:0;background:#fff;color:#222;font:700 20px/1 'Montserrat',Arial,sans-serif;cursor:pointer}
+.tb26-cart-drawer__action:hover:not(:disabled){background:#ffbc00;color:#161616}
+.tb26-cart-drawer__action:disabled{opacity:.4;cursor:default}
+.tb26-cart-drawer__qty-value{display:grid;place-items:center;min-width:34px;min-height:38px;padding:0 4px;border-inline:1px solid #e4e4e4;font:700 13px/1 'Montserrat',Arial,sans-serif;color:#222;font-variant-numeric:tabular-nums}
+.tb26-cart-drawer__remove{min-width:0;padding:0 2px;color:#84423b;font-size:12px;font-weight:650;text-decoration:underline;text-underline-offset:3px;background:none}
+.tb26-cart-drawer__remove:hover:not(:disabled){background:transparent;color:#bc3125}
+.tb26-cart-drawer__manage{font-size:12px;text-decoration:underline;color:#555}
+.tb26-cart-drawer__notice{margin:10px 0 4px;padding:10px 12px;border-radius:4px;background:#fff6d7;color:#56451b;font:600 12px/1.5 'Montserrat',Arial,sans-serif}
+.tb26-cart-drawer__checkout[aria-disabled=true]{pointer-events:none;opacity:.55}
+.tb26-cart-drawer__action:focus-visible{outline:2px solid #845f00;outline-offset:-3px}
+@media(max-width:767px){.tb26-cart-drawer__action,.tb26-cart-drawer__qty-value{min-height:44px}.tb26-cart-drawer__action:not(.tb26-cart-drawer__remove){min-width:42px}}
