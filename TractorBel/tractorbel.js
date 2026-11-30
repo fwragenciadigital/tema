@@ -1,12 +1,12 @@
 /*
- * TractorBel 2026 - FWR Agencia Digital - v1.28.4
+ * TractorBel 2026 - FWR Agencia Digital - v1.28.5
  * Camada visual da Loja Integrada. Sem checkout ou precificacao paralela.
  * Editavel por window.TractorBelSettings no HTML da LI.
  */
 (function (win, doc) {
   'use strict';
   if (win.TractorBel2026) return;
-  var VERSION = '1.28.4';
+  var VERSION = '1.28.5';
   // Assets oficiais da TractorBel, ja hospedados na Loja Integrada.
   // Manter os nomes e extensoes ORIGINAIS, sem converter .jpg/.png para .webp.
   // O nome logico pode continuar .webp para compatibilidade com os componentes existentes.
@@ -85,6 +85,7 @@
       textoDepois: ' é referência no segmento de peças novas, seminovas e insumos mecânicos para tratores, escavadeiras e máquinas pesadas.'
     },
     home: { ativo: true },
+    categorias: { autoplayMobile: true, intervaloMobile: 4500 },
     // Camada compartilhada: nenhuma lista de rotas autorizadas/bloqueadas.
     paginas: { ativo: true, aplicarEmTodas: true },
     produto: { ativo: true, compraFixaMobile: true, pixEmDestaque: true, resumoRapido: true, resumoFixo: true },
@@ -1192,7 +1193,38 @@
     var sec = e('section', 'tb26-categories'); setBackground(sec, 'bg-pecas.webp', 'linear-gradient(#201811b8,#201811b8)');
     var inner = e('div', 'tb26-container'); inner.appendChild(e('h2', 'tb26-title', 'ENCONTRE AS PEÇAS CERTAS PARA SUA DEMANDA'));
     var grid = e('div', 'tb26-categories__grid');
-    [['peca1.webp', 'Peças novas', '/pecas-novas'], ['peca2.webp', 'Peças seminovas', '/pecas-seminovas'], ['peca3.webp', 'Equipamentos', '/equipamentos-novos']].forEach(function (it) { var a = link(it[2], 'tb26-categories__card'); a.setAttribute('aria-label', it[1]); a.appendChild(image(it[0], it[1], 592, 530)); grid.appendChild(a); }); append(inner, grid); append(sec, inner); return sec;
+    [['peca1.webp', 'Peças novas', '/pecas-novas'], ['peca2.webp', 'Peças seminovas', '/pecas-seminovas'], ['peca3.webp', 'Equipamentos', '/equipamentos-novos']].forEach(function (it) { var a = link(it[2], 'tb26-categories__card'); a.setAttribute('aria-label', it[1]); a.appendChild(image(it[0], it[1], 592, 530)); grid.appendChild(a); });
+    append(inner, grid); append(sec, inner);
+
+    // Mobile: cada card ocupa a largura inteira. Scroll nativo, sem clonar links ou imagens.
+    var mobile = win.matchMedia('(max-width: 767px)');
+    var reduce = win.matchMedia('(prefers-reduced-motion: reduce)');
+    var conf = cfg.categorias || {};
+    var interval = Math.max(2500, Number(conf.intervaloMobile) || 4500);
+    var touched = false, nextAllowed = 0;
+    function deferAutoplay() { nextAllowed = Date.now() + interval * 2; }
+    grid.addEventListener('pointerdown', function () { touched = true; deferAutoplay(); }, {passive:true});
+    function endTouch() { if (touched) { touched = false; deferAutoplay(); } }
+    win.addEventListener('pointerup', endTouch, {passive:true});
+    win.addEventListener('pointercancel', endTouch, {passive:true});
+    win.addEventListener('blur', endTouch);
+    grid.addEventListener('wheel', deferAutoplay, {passive:true});
+    grid.addEventListener('keydown', deferAutoplay);
+    if (conf.autoplayMobile !== false) {
+      var timer = win.setInterval(function () {
+        if (!sec.isConnected) { win.clearInterval(timer); return; }
+        if (!mobile.matches || reduce.matches || doc.hidden || touched || Date.now() < nextAllowed ||
+          grid.querySelector(':focus-visible') || (win.matchMedia('(hover: hover)').matches && grid.matches(':hover'))) return;
+        var rect = grid.getBoundingClientRect();
+        if (rect.bottom <= 0 || rect.top >= win.innerHeight || !grid.clientWidth) return;
+        var cards = grid.children, max = grid.scrollWidth - grid.clientWidth;
+        if (cards.length < 2 || max <= 2) return;
+        var current = Math.max(0, Math.min(cards.length - 1, Math.round(grid.scrollLeft / grid.clientWidth)));
+        var next = (current + 1) % cards.length;
+        grid.scrollTo({left: next ? Math.min(max, next * grid.clientWidth) : 0, behavior: next ? 'smooth' : 'auto'});
+      }, interval);
+    }
+    return sec;
   }
   function solutions() {
     var sec = e('section', 'tb26-solutions'); var inner = e('div', 'tb26-container');

@@ -3117,3 +3117,19 @@ body.tb26-active #tb26-footer .tb26-footer__payment-brand--sprite .tb26-footer__
 .tb26-cart-drawer__checkout[aria-disabled=true]{pointer-events:none;opacity:.55}
 .tb26-cart-drawer__action:focus-visible{outline:2px solid #845f00;outline-offset:-3px}
 @media(max-width:767px){.tb26-cart-drawer__action,.tb26-cart-drawer__qty-value{min-height:44px}.tb26-cart-drawer__action:not(.tb26-cart-drawer__remove){min-width:42px}}
+
+/* TractorBel v1.28.5 — categorias: um card por rolagem somente no mobile. */
+@media(max-width:767px){
+  body.tb26-active .tb26-categories__grid{
+    display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:100%;
+    align-items:center;gap:0!important;min-width:0;width:100%;max-width:100%;
+    overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:auto;
+    overscroll-behavior-inline:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  body.tb26-active .tb26-categories__grid::-webkit-scrollbar{display:none}
+  body.tb26-active .tb26-categories__grid>.tb26-categories__card{
+    width:100%;min-width:0;max-width:none;scroll-snap-align:start;scroll-snap-stop:always;
+    opacity:1!important;transform:none!important;
+  }
+  body.tb26-active .tb26-categories__grid>.tb26-categories__card img{display:block;width:100%;height:auto;aspect-ratio:592/530}
+}
