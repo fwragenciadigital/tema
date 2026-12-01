@@ -1137,3 +1137,61 @@ body.pagina-pedido-finalizado #rodape .row-fluid>.span9.span12{
     max-width:42px;max-height:42px;
   }
 }
+
+/* TractorBel v1.28.6 — topo nativo do checkout; preserva o modal de contato. */
+body.pagina-carrinho.carrinho-checkout #cabecalho>.conteiner>.row-fluid{display:flex;align-items:center;justify-content:space-between;gap:clamp(20px,4vw,70px);min-height:92px;margin:0!important;padding:12px 0!important}
+body.pagina-carrinho.carrinho-checkout #cabecalho>.conteiner>.row-fluid::before,
+body.pagina-carrinho.carrinho-checkout #cabecalho>.conteiner>.row-fluid::after{display:none!important;content:none!important}
+body.pagina-carrinho.carrinho-checkout #cabecalho>.conteiner>.row-fluid>.span3{flex:0 1 275px;min-width:0;width:auto!important;float:none!important;margin:0!important}
+body.pagina-carrinho.carrinho-checkout #cabecalho .logo{margin:0!important;padding:0!important;min-width:0}
+body.pagina-carrinho.carrinho-checkout #cabecalho .logo a{display:flex;align-items:center;height:auto!important;min-height:0}
+body.pagina-carrinho.carrinho-checkout #cabecalho .logo img{display:block;width:auto;max-width:100%;max-height:65px;object-fit:contain}
+@media(min-width:980px){
+ body.pagina-carrinho.carrinho-checkout #cabecalho>.conteiner>.row-fluid>.span6.offset3.hidden-phone.hidden-tablet{flex:1 1 0%;min-width:0;max-width:850px;float:none!important;width:auto!important;margin:0!important;padding:0!important}
+ body.pagina-carrinho.carrinho-checkout #cabecalho .atendimento{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:0!important;margin:0!important;padding:0!important;border:0!important;list-style:none}
+ body.pagina-carrinho.carrinho-checkout #cabecalho .atendimento>li{display:flex!important;align-items:center;justify-content:center;gap:11px;min-width:0;float:none!important;width:auto!important;margin:0!important;padding:6px clamp(9px,1.3vw,21px)!important;border:0!important}
+ body.pagina-carrinho.carrinho-checkout #cabecalho .atendimento>li+li{border-left:1px solid #ffffff24!important}
+ body.pagina-carrinho.carrinho-checkout #cabecalho .atendimento>li>a{display:flex!important;align-items:center;gap:11px;min-width:0;cursor:pointer;text-decoration:none}
+ body.pagina-carrinho.carrinho-checkout #cabecalho .atendimento .display-table{display:block!important;margin:0!important;min-width:0;float:none!important;font:500 12px/1.4 'Montserrat',Arial,sans-serif!important;color:#ddd!important}
+ body.pagina-carrinho.carrinho-checkout #cabecalho .atendimento .display-table strong{display:block;font:800 13px/1.45 'Montserrat',Arial,sans-serif!important;color:#fff!important;white-space:normal!important;overflow-wrap:anywhere;margin-top:3px}
+ body.pagina-carrinho.carrinho-checkout #cabecalho .atendimento .icone-box{width:38px;height:38px;display:grid!important;place-items:center;box-sizing:border-box;margin:0!important;border:1px solid #ffffff29!important;border-radius:50%;background:#ffffff0b}
+ body.pagina-carrinho.carrinho-checkout #cabecalho .atendimento .icone-box i{font-size:19px!important;line-height:1!important;color:#ffc400!important;opacity:1!important;text-shadow:none!important}
+ body.pagina-carrinho.carrinho-checkout #cabecalho .atendimento a:hover strong{color:#ffc400!important}
+}
+@media(max-width:979px){
+ body.pagina-carrinho.carrinho-checkout #cabecalho>.conteiner>.row-fluid{min-height:72px;justify-content:center;gap:0;padding:10px 0!important}
+ body.pagina-carrinho.carrinho-checkout #cabecalho>.conteiner>.row-fluid>.span3{flex:0 1 240px;display:flex;justify-content:center}
+ body.pagina-carrinho.carrinho-checkout #cabecalho>.conteiner>.row-fluid>.span6.offset3.hidden-phone.hidden-tablet{display:none!important}
+ body.pagina-carrinho.carrinho-checkout #cabecalho .logo img{max-height:53px}
+}
+
+/* TractorBel v1.28.6 — confirmação: mensagens e acesso nativo aos pedidos. */
+body.pagina-pedido-finalizado #corpo .pedido-finalizado :is(.botao-pagamento .alert, #box-pagamento-aprovado, .cabecalho-interno>.span8 .alert-success):not(#box-pagamento-boleto){
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;padding:clamp(18px,3vw,36px)!important;overflow-wrap:anywhere;white-space:normal!important;text-align:center!important
+}
+body.pagina-pedido-finalizado #corpo .pedido-finalizado :is(.botao-pagamento .alert, #box-pagamento-aprovado, .cabecalho-interno>.span8 .alert-success):not(#box-pagamento-boleto) .mensagem{
+  box-sizing:border-box!important;position:static!important;float:none!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0 auto!important;padding:0!important;overflow-wrap:anywhere;white-space:normal!important;text-align:center!important;
+}
+body.pagina-pedido-finalizado #corpo .pedido-finalizado :is(.botao-pagamento .alert, #box-pagamento-aprovado, .cabecalho-interno>.span8 .alert-success):not(#box-pagamento-boleto) :is(h2,h3,h4){
+  margin:0 0 12px!important;color:inherit!important;font:800 clamp(16px,1.5vw,21px)/1.4 'Montserrat',Arial,sans-serif!important;white-space:normal!important;overflow-wrap:anywhere
+}
+body.pagina-pedido-finalizado #corpo .pedido-finalizado :is(.botao-pagamento .alert, #box-pagamento-aprovado, .cabecalho-interno>.span8 .alert-success):not(#box-pagamento-boleto) :is(p,.lead){
+  margin:0 auto!important;max-width:100%!important;color:inherit!important;font:500 14px/1.65 'Montserrat',Arial,sans-serif!important;white-space:normal!important;overflow-wrap:anywhere
+}
+body.pagina-pedido-finalizado #corpo .pedido-finalizado :is(.botao-pagamento .alert-success, #box-pagamento-aprovado, .cabecalho-interno>.span8 .alert-success):not(#box-pagamento-boleto){
+  color:#17663c!important;background:#f0fbf4!important;border:1px solid #acd9bc!important;border-radius:12px!important
+}
+/* Usa o href oficial existente no header. CSS nao cria links novos nem altera status de pagamento. */
+body.pagina-pedido-finalizado #cabecalho .acoes-conta>li:has(>a[href*="/conta/pedido/listar"]){display:flex!important;align-items:center;float:none!important;min-width:0;margin:0!important;padding:0!important}
+body.pagina-pedido-finalizado #cabecalho .acoes-conta>li:has(>a[href*="/conta/pedido/listar"])>i{display:none!important}
+body.pagina-pedido-finalizado #cabecalho .acoes-conta a[href*="/conta/pedido/listar"]{display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;padding:10px 16px!important;margin:0!important;border:1px solid #ffc400!important;border-radius:7px;background:#ffc400;color:#1c1c1c!important;font-size:0!important;text-decoration:none!important;text-shadow:none!important;white-space:normal!important;text-align:center}
+body.pagina-pedido-finalizado #cabecalho .acoes-conta a[href*="/conta/pedido/listar"]::after{content:"ACOMPANHAR O PEDIDO";font:800 11px/1.4 'Montserrat',Arial,sans-serif!important;color:#1c1c1c}
+body.pagina-pedido-finalizado #cabecalho .acoes-conta a[href*="/conta/pedido/listar"]:hover{background:#ffda50}
+body.pagina-pedido-finalizado #cabecalho .acoes-conta a[href*="/conta/pedido/listar"]:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:767px){
+ body.pagina-pedido-finalizado #cabecalho .superior.row-fluid.hidden-phone:has(.acoes-conta a[href*="/conta/pedido/listar"]){display:flex!important;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px!important;min-width:0}
+ body.pagina-pedido-finalizado #cabecalho .superior.row-fluid.hidden-phone:has(.acoes-conta a[href*="/conta/pedido/listar"])>.span4{display:block!important;float:none!important;width:100%!important;margin:0!important}
+ body.pagina-pedido-finalizado #cabecalho .superior.row-fluid.hidden-phone:has(.acoes-conta a[href*="/conta/pedido/listar"])>.span8{float:none!important;width:100%!important;margin:0!important}
+ body.pagina-pedido-finalizado #cabecalho .acoes-conta{flex-wrap:wrap;justify-content:flex-start!important;gap:10px!important;margin:0!important}
+ body.pagina-pedido-finalizado #cabecalho .acoes-conta a[href*="/conta/pedido/listar"]{padding:10px 12px!important}
+}

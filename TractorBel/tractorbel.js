@@ -1,12 +1,12 @@
 /*
- * TractorBel 2026 - FWR Agencia Digital - v1.28.5
+ * TractorBel 2026 - FWR Agencia Digital - v1.28.6
  * Camada visual da Loja Integrada. Sem checkout ou precificacao paralela.
  * Editavel por window.TractorBelSettings no HTML da LI.
  */
 (function (win, doc) {
   'use strict';
   if (win.TractorBel2026) return;
-  var VERSION = '1.28.5';
+  var VERSION = '1.28.6';
   // Assets oficiais da TractorBel, ja hospedados na Loja Integrada.
   // Manter os nomes e extensoes ORIGINAIS, sem converter .jpg/.png para .webp.
   // O nome logico pode continuar .webp para compatibilidade com os componentes existentes.
@@ -97,7 +97,7 @@
     } },
     whatsappFlutuante: {
       ativo: true, numero: '', atraso: 3000, abrirAutomaticamente: true,
-      avatar: '', titulo: 'Compre pelo WhatsApp', subtitulo: 'Atendimento comercial',
+      avatar: 'https://cdn.awsli.com.br/901/901888/arquivos/logo-chat.jpeg', titulo: 'Compre pelo WhatsApp', subtitulo: 'Atendimento comercial',
       mensagem: 'Você está com alguma dúvida?', placeholder: 'Digite uma mensagem...',
       mensagemPadrao: 'Olá! Preciso de ajuda para comprar na TractorBel.'
     },
@@ -1467,6 +1467,7 @@
       instagram:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
       facebook:'<path d="M14 21v-8h3l.5-4H14V7c0-1 .4-2 2-2h2V2h-3c-3 0-5 2-5 5v2H7v4h3v8"/>',
       whatsapp:'<path d="M20.4 3.6A11.8 11.8 0 0 0 1.8 17.8L.2 24l6.3-1.7A11.9 11.9 0 0 0 24 11.8a11.8 11.8 0 0 0-3.6-8.2ZM12.1 21.7a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.3-.4A9.8 9.8 0 1 1 12.1 21.7Zm5.5-7.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2l-1 1.1c-.2.2-.4.2-.7.1a8 8 0 0 1-4.1-3.6c-.3-.5.3-.6.9-1.7.1-.2 0-.4 0-.6l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.3 0-.7.1-1 .5-.4.4-1.4 1.3-1.4 3.2 0 1.8 1.4 3.6 1.6 3.8.2.3 2.7 4.1 6.4 5.6 2.4 1 3.3.9 4.4.7.7-.1 1.8-.7 2.1-1.6.3-.8.3-1.5.2-1.7-.1-.1-.4-.2-.7-.4Z" fill="currentColor" stroke="none"/>',
+      'whatsapp-toggle':'<path d="M20.9 11.6a8.8 8.8 0 0 1-13.2 7.6L3 20.6l1.4-4.5a8.8 8.8 0 1 1 16.5-4.5Z" stroke-width="2.1"/><path d="M8 7.3c.4-.2 1.2-.3 1.5.2l1.1 2.2c.2.4-.3.9-.9 1.4.8 1.6 2 2.8 3.8 3.5.5-.6.9-1.3 1.4-1.1l2.2 1.1c.5.2.3 1.1 0 1.6-.4.8-1.2 1.1-2.2.9-3.8-.6-7.9-4.5-8.3-7.6-.1-1 .4-1.8 1.4-2.2Z" fill="currentColor" stroke="none"/>',
       send:'<path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/>'
     };
     var span=e('span','tb26-contact-icon');
@@ -1534,7 +1535,7 @@
     var head=e('div','tb26-wa__header');
     var avatar=e('div','tb26-wa__avatar');var img=e('img');
     img.alt='';img.width=44;img.height=44;
-    img.src=(opt.avatar&&safeUrl(opt.avatar))||(state.logo&&state.logo.src)||asset('logo-top.webp');
+    img.src=(opt.avatar&&safeUrl(opt.avatar))||'https://cdn.awsli.com.br/901/901888/arquivos/logo-chat.jpeg';
     img.addEventListener('error',function(){avatar.replaceChildren(tb26ContactIcon('whatsapp'));},{once:true});
     avatar.appendChild(img);
     var info=e('div','tb26-wa__header-info');
@@ -1551,7 +1552,7 @@
     var direct=link('https://wa.me/'+number,'tb26-wa__direct','Continuar no WhatsApp');
     direct.target='_blank';direct.rel='noopener noreferrer';
     append(body,bubble,time,form,direct);append(panel,head,body);
-    var toggle=e('button','tb26-wa__toggle');toggle.type='button';toggle.setAttribute('aria-label','Abrir atendimento pelo WhatsApp');toggle.setAttribute('aria-controls',panel.id);toggle.setAttribute('aria-expanded','false');toggle.appendChild(tb26ContactIcon('whatsapp'));
+    var toggle=e('button','tb26-wa__toggle');toggle.type='button';toggle.setAttribute('aria-label','Abrir atendimento pelo WhatsApp');toggle.setAttribute('aria-controls',panel.id);toggle.setAttribute('aria-expanded','false');toggle.appendChild(tb26ContactIcon('whatsapp-toggle'));
     function remember(){dismissed=true;if(timer!==null){win.clearTimeout(timer);timer=null;}try{win.sessionStorage.setItem(key,'1');}catch(_err){}}
     function setOpen(open,manual){
       panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Minimizar WhatsApp':'Abrir atendimento pelo WhatsApp');
@@ -2379,7 +2380,7 @@
     }
     var mainBox = cart.querySelector('.caixa-sombreada');
     if (mainBox) mainBox.classList.add('tb26-cart__main');
-    checkout.classList.add('tb26-cart__checkout');
+    checkout.classList.add('tb26-cart__checkout-form');
 
     function classRows() {
       [].slice.call(table.querySelectorAll('tr')).forEach(function(row){
@@ -2412,8 +2413,8 @@
             }
           }
         } else if(row.querySelector('#formCalcularFrete')) row.classList.add('tb26-cart__shipping-row');
-        else if(row.querySelector('#usarCupom')) row.classList.add('tb26-cart__coupon-row');
         else if(row.querySelector('.valor-total')) row.classList.add('tb26-cart__total-row');
+        else if(row.querySelector('#usarCupom, #cupom_desconto, #cupom_valor_real, form[action*="/carrinho/cupom/"], a[href*="/carrinho/cupom/"]')) row.classList.add('tb26-cart__coupon-row');
         else if(row.querySelector('.valor-subtotal')) row.classList.add('tb26-cart__subtotal-row');
       });
     }
@@ -2437,8 +2438,24 @@
     var pixDetail=e('small','tb26-cart__summary-pix-detail','Valor informado pela loja');
     append(pix,pixLabel,pixValue,pixDetail);
     var tip=e('p','tb26-cart__summary-note','Frete, cupons e condições finais são calculados pela Loja Integrada.');
-    append(summary,kicker,title,totalRow,pix,tip);
-    checkout.insertBefore(summary, checkout.firstChild);
+    var couponTable=e('table','tb26-cart__coupon-table');
+    var couponBody=e('tbody');
+    couponTable.appendChild(couponBody);
+    couponTable.hidden=true;
+    function moveCoupon() {
+      var rows=table.querySelectorAll('tr.tb26-cart__coupon-row');
+      if(!rows.length)return;
+      // Preserve os mesmos TR/TD, formularios, inputs, IDs e listeners.
+      // O cupom e o checkout sao formularios independentes, nunca aninhados.
+      couponBody.replaceChildren();
+      [].forEach.call(rows,function(row){couponBody.appendChild(row);});
+      couponTable.hidden=false;
+    }
+    append(summary,kicker,title,couponTable,totalRow,pix,tip);
+    var checkoutPanel=e('div','tb26-cart__checkout');
+    checkout.parentNode.insertBefore(checkoutPanel,checkout);
+    append(checkoutPanel,summary,checkout);
+    moveCoupon();
 
     var action=checkout.querySelector('.acao-editar');
     if (action) action.classList.add('tb26-cart__actions');
@@ -2540,7 +2557,7 @@
       var watcher=new MutationObserver(function(){
         if(pending) return;
         pending=true;
-        win.requestAnimationFrame(function(){pending=false;classRows();updateSummary();});
+        win.requestAnimationFrame(function(){pending=false;classRows();moveCoupon();updateSummary();});
       });
       watcher.observe(table,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-produto-quantidade','data-total-valor','data-subtotal-valor']});
     }

@@ -331,3 +331,34 @@ body.pagina-pedido-finalizado #rodape .row-fluid>.span9.span12{
     max-width:42px;max-height:42px;
   }
 }
+
+/* TractorBel v1.28.6 — confirmação: mensagens e acesso nativo aos pedidos. */
+body.pagina-pedido-finalizado #corpo .pedido-finalizado :is(.botao-pagamento .alert, #box-pagamento-aprovado, .cabecalho-interno>.span8 .alert-success):not(#box-pagamento-boleto){
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;padding:clamp(18px,3vw,36px)!important;overflow-wrap:anywhere;white-space:normal!important;text-align:center!important
+}
+body.pagina-pedido-finalizado #corpo .pedido-finalizado :is(.botao-pagamento .alert, #box-pagamento-aprovado, .cabecalho-interno>.span8 .alert-success):not(#box-pagamento-boleto) .mensagem{
+  box-sizing:border-box!important;position:static!important;float:none!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0 auto!important;padding:0!important;overflow-wrap:anywhere;white-space:normal!important;text-align:center!important;
+}
+body.pagina-pedido-finalizado #corpo .pedido-finalizado :is(.botao-pagamento .alert, #box-pagamento-aprovado, .cabecalho-interno>.span8 .alert-success):not(#box-pagamento-boleto) :is(h2,h3,h4){
+  margin:0 0 12px!important;color:inherit!important;font:800 clamp(16px,1.5vw,21px)/1.4 'Montserrat',Arial,sans-serif!important;white-space:normal!important;overflow-wrap:anywhere
+}
+body.pagina-pedido-finalizado #corpo .pedido-finalizado :is(.botao-pagamento .alert, #box-pagamento-aprovado, .cabecalho-interno>.span8 .alert-success):not(#box-pagamento-boleto) :is(p,.lead){
+  margin:0 auto!important;max-width:100%!important;color:inherit!important;font:500 14px/1.65 'Montserrat',Arial,sans-serif!important;white-space:normal!important;overflow-wrap:anywhere
+}
+body.pagina-pedido-finalizado #corpo .pedido-finalizado :is(.botao-pagamento .alert-success, #box-pagamento-aprovado, .cabecalho-interno>.span8 .alert-success):not(#box-pagamento-boleto){
+  color:#17663c!important;background:#f0fbf4!important;border:1px solid #acd9bc!important;border-radius:12px!important
+}
+/* Usa o href oficial existente no header. CSS nao cria links novos nem altera status de pagamento. */
+body.pagina-pedido-finalizado #cabecalho .acoes-conta>li:has(>a[href*="/conta/pedido/listar"]){display:flex!important;align-items:center;float:none!important;min-width:0;margin:0!important;padding:0!important}
+body.pagina-pedido-finalizado #cabecalho .acoes-conta>li:has(>a[href*="/conta/pedido/listar"])>i{display:none!important}
+body.pagina-pedido-finalizado #cabecalho .acoes-conta a[href*="/conta/pedido/listar"]{display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;padding:10px 16px!important;margin:0!important;border:1px solid #ffc400!important;border-radius:7px;background:#ffc400;color:#1c1c1c!important;font-size:0!important;text-decoration:none!important;text-shadow:none!important;white-space:normal!important;text-align:center}
+body.pagina-pedido-finalizado #cabecalho .acoes-conta a[href*="/conta/pedido/listar"]::after{content:"ACOMPANHAR O PEDIDO";font:800 11px/1.4 'Montserrat',Arial,sans-serif!important;color:#1c1c1c}
+body.pagina-pedido-finalizado #cabecalho .acoes-conta a[href*="/conta/pedido/listar"]:hover{background:#ffda50}
+body.pagina-pedido-finalizado #cabecalho .acoes-conta a[href*="/conta/pedido/listar"]:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:767px){
+ body.pagina-pedido-finalizado #cabecalho .superior.row-fluid.hidden-phone:has(.acoes-conta a[href*="/conta/pedido/listar"]){display:flex!important;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px!important;min-width:0}
+ body.pagina-pedido-finalizado #cabecalho .superior.row-fluid.hidden-phone:has(.acoes-conta a[href*="/conta/pedido/listar"])>.span4{display:block!important;float:none!important;width:100%!important;margin:0!important}
+ body.pagina-pedido-finalizado #cabecalho .superior.row-fluid.hidden-phone:has(.acoes-conta a[href*="/conta/pedido/listar"])>.span8{float:none!important;width:100%!important;margin:0!important}
+ body.pagina-pedido-finalizado #cabecalho .acoes-conta{flex-wrap:wrap;justify-content:flex-start!important;gap:10px!important;margin:0!important}
+ body.pagina-pedido-finalizado #cabecalho .acoes-conta a[href*="/conta/pedido/listar"]{padding:10px 12px!important}
+}
