@@ -2927,7 +2927,7 @@ body.tb26-active #tb26-whatsapp .tb26-wa__toggle{display:grid;place-items:center
 body.tb26-active #tb26-whatsapp .tb26-wa__toggle .tb26-contact-icon{width:30px;height:30px}
 body.tb26-active #tb26-whatsapp .tb26-wa__popup{position:absolute;right:0;bottom:70px;width:min(345px,calc(100vw - 32px));max-height:calc(100dvh - 110px);overflow:auto;overscroll-behavior:contain;border:1px solid #e4e4e4;border-radius:15px;background:#fff;box-shadow:0 12px 40px #0003}
 body.tb26-active #tb26-whatsapp .tb26-wa__header{display:flex;align-items:center;gap:12px;padding:15px;background:#075e54;color:#fff}
-body.tb26-active #tb26-whatsapp .tb26-wa__avatar{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:#202020;overflow:hidden;color:#ffc400}
+body.tb26-active #tb26-whatsapp .tb26-wa__avatar{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:#fff;overflow:hidden;color:#ffc400}
 body.tb26-active #tb26-whatsapp .tb26-wa__avatar img{width:100%;height:100%;object-fit:contain;padding:4px}
 body.tb26-active #tb26-whatsapp .tb26-wa__header-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
 body.tb26-active #tb26-whatsapp .tb26-wa__header-info strong{font:700 13px/1.4 'Montserrat',Arial,sans-serif!important;color:#fff;overflow-wrap:anywhere}
@@ -3143,7 +3143,7 @@ body.tb26-active #tb26-whatsapp .tb26-wa__toggle{
 body.tb26-active #tb26-whatsapp .tb26-wa__toggle:hover{background:#0d7544;transform:translateY(-2px)}
 body.tb26-active #tb26-whatsapp .tb26-wa__toggle .tb26-contact-icon{width:35px;height:35px}
 body.tb26-active #tb26-whatsapp .tb26-wa__popup{bottom:76px}
-body.tb26-active #tb26-whatsapp .tb26-wa__avatar img{padding:0;object-fit:cover}
+body.tb26-active #tb26-whatsapp .tb26-wa__avatar img{display:block;width:100%;height:100%;padding:4px;object-fit:contain;object-position:center;background:transparent}
 @media(prefers-reduced-motion:reduce){body.tb26-active #tb26-whatsapp .tb26-wa__toggle{transition:none!important}}
 /* O total nativo continua no DOM para a rotina atualizaTotal() da LI. */
 body.tb26-with-cart #corpo .tb26-cart__table>tbody>tr.tb26-cart__total-row{display:none!important}
@@ -3179,3 +3179,5 @@ body.tb26-with-cart #corpo .tb26-cart__shipping-row .formas-envio .valor{grid-ar
  body.tb26-with-cart #corpo .tb26-cart__shipping-row .formas-envio .prazo{font-size:11px!important;white-space:normal!important}
  body.tb26-with-cart #corpo .tb26-cart__shipping-row .formas-envio .valor{font-size:12px!important}
 }
+
+/* TractorBel v1.28.7 — avatar WhatsApp branco e símbolo integral. */
