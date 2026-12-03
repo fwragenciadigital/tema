@@ -4146,3 +4146,91 @@ body.cc26-active .cc26-cart-sidebar__add-error{
 }
 body.cc26-active .cc26-cart-sidebar__add-error strong{display:block;color:#814512;font-size:15px;line-height:1.4;}
 body.cc26-active .cc26-cart-sidebar__add-error p{margin:8px 0 0;font:inherit!important;color:inherit!important;}
+
+/* Cabcom 2.2.25 — categorias sem agrupamento artificial "Mais". */
+@media(min-width:1121px){
+  body.cc26-active #cc26-new-header .cc26-site-header__list{
+    flex-wrap:wrap;justify-content:center;align-content:center;
+    column-gap:clamp(9px,1vw,17px);row-gap:0;
+    padding-block:8px;
+  }
+  body.cc26-active #cc26-new-header .cc26-site-header__list > .cc26-site-header__navitem{
+    flex:0 0 auto;
+  }
+  body.cc26-active #cc26-new-header .cc26-site-header__list > .cc26-site-header__navitem > .cc26-site-header__navlink{
+    padding:8px 0!important;
+  }
+  body.cc26-active #cc26-new-header .cc26-site-header__list > .cc26-site-header__navitem:is(:hover,:focus-within){z-index:25}
+}
+
+/* Marcas e relacionados usam quatro cards reais por linha, sem clearfix
+   ocupar posições da grade. Carrosséis nativos não são afetados. */
+body.cc26-active:is(.pagina-marca,.pagina-produto) #corpo .cc26-catalog-grid{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;gap:15px!important;
+  width:100%!important;margin:0!important;
+}
+body.cc26-active:is(.pagina-marca,.pagina-produto) #corpo .cc26-catalog-grid::before,
+body.cc26-active:is(.pagina-marca,.pagina-produto) #corpo .cc26-catalog-grid::after{
+  content:none!important;display:none!important;
+}
+body.cc26-active:is(.pagina-marca,.pagina-produto) #corpo .cc26-catalog-grid > li{
+  display:block!important;float:none!important;clear:none!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  grid-column:auto!important;grid-row:auto!important;margin:0!important;padding:0!important;
+}
+body.cc26-active:is(.pagina-marca,.pagina-produto) #corpo .cc26-catalog-grid > li:not(:has(.cc26-card-two-cta)):not(.cc26-card-two-cta){
+  display:none!important;
+}
+@media(max-width:1023px){
+  body.cc26-active:is(.pagina-marca,.pagina-produto) #corpo .cc26-catalog-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;
+  }
+}
+@media(max-width:767px){
+  body.cc26-active.pagina-marca #corpo .cc26-catalog-grid .listagem-item.cc26-reveal{
+    opacity:1!important;transform:none!important;translate:none!important;
+  }
+}
+
+/* Exclusão ao lado da quantidade; mantém o grupo unido em telas estreitas. */
+body.cc26-active .cc26-cart-sidebar__quantity-controls{
+  display:inline-flex;align-items:center;gap:8px;max-width:100%;
+}
+body.cc26-active .cc26-cart-sidebar__remove{
+  box-sizing:border-box!important;display:grid!important;place-items:center;
+  flex:0 0 36px;width:36px!important;height:36px!important;
+  padding:0!important;margin:0!important;
+  border:1px solid #e6d9d9!important;border-radius:8px!important;
+  background:#fff!important;color:#bf3544!important;cursor:pointer;
+  box-shadow:none!important;text-shadow:none!important;
+  transition:background .18s ease,border-color .18s ease,color .18s ease;
+}
+body.cc26-active .cc26-cart-sidebar__remove .cc26-icon{width:17px;height:17px}
+body.cc26-active .cc26-cart-sidebar__remove:hover{background:#fff0f2!important;border-color:#bf3544!important}
+body.cc26-active .cc26-cart-sidebar__remove:focus-visible{outline:2px solid #bf3544!important;outline-offset:2px}
+@media(max-width:360px){
+  body.cc26-active .cc26-cart-sidebar__quantity-controls{gap:5px}
+  body.cc26-active .cc26-cart-sidebar__remove{flex-basis:32px;width:32px!important}
+}
+
+/* Resumo fixo da ficha: dois CTAs, ambos apontam ao orçamento oficial. */
+body.cc26-active #resumo-produto .cc26-summary-quote-actions{
+  display:flex!important;align-items:center;justify-content:flex-end;
+  flex-wrap:wrap;gap:6px;max-width:100%;
+}
+body.cc26-active #resumo-produto .cc26-summary-quote-actions > :is(a.botao-comprar,a.cc26-summary-quote-whatsapp){
+  box-sizing:border-box!important;display:inline-flex!important;align-items:center;justify-content:center;
+  gap:7px;min-height:38px!important;width:auto!important;max-width:100%;
+  margin:0!important;padding:8px 14px!important;float:none!important;
+  border:0!important;border-radius:999px!important;text-decoration:none!important;
+  color:#fff!important;text-shadow:none!important;box-shadow:none!important;
+  font:700 13px/1.3 var(--cc26-font-title)!important;white-space:nowrap;
+}
+body.cc26-active #resumo-produto .cc26-summary-quote-actions > a.cc26-summary-quote-whatsapp{
+  background:#00c99b!important;
+}
+body.cc26-active #resumo-produto .cc26-summary-quote-actions > a.botao-comprar{background:#0868ff!important}
+body.cc26-active #resumo-produto .cc26-summary-quote-whatsapp .cc26-icon{width:16px;height:16px;flex:0 0 16px}
+body.cc26-active #resumo-produto .cc26-summary-quote-actions > a:hover{filter:brightness(.96)}
