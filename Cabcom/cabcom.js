@@ -6,7 +6,7 @@
 (function (w,d) {
   'use strict';
   if(w.Cabcom2026) return;
-  var VERSION='2.2.25';
+  var VERSION='2.2.26';
   var CDN='https://cdn.awsli.com.br/80/80577/arquivos/';
   var DEFAULTS={
     geral:{ativo:true,publicarNaLoja:false,debug:false},
@@ -318,9 +318,11 @@
       }
       return row;
     }
-    // Todas as categorias de primeiro nível aparecem diretamente, na ordem da LI.
-    navItems.forEach(function(li){var row=menuItem(li,0);if(row)navList.appendChild(row);});
-    state.menuOrder=navItems.map(function(li){var a=li.querySelector(':scope > a[href]');return a?(a.querySelector('.titulo')||a).textContent.trim():'';}).filter(Boolean);
+    // Limitar a navegação do cabeçalho às oito primeiras categorias válidas da LI.
+    // As demais categorias permanecem cadastradas; não criar agrupamento "Mais".
+    var visibleNavItems=navItems.filter(function(li){return !!li.querySelector(':scope > a[href]');}).slice(0,8);
+    visibleNavItems.forEach(function(li){var row=menuItem(li,0);if(row)navList.appendChild(row);});
+    state.menuOrder=visibleNavItems.map(function(li){var a=li.querySelector(':scope > a[href]');return a?(a.querySelector('.titulo')||a).textContent.trim():'';}).filter(Boolean);
     navigation.appendChild(navList);
     main.appendChild(navigation);
     var actions=el('div','cc26-site-header__actions');
