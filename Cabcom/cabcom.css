@@ -4234,3 +4234,92 @@ body.cc26-active #resumo-produto .cc26-summary-quote-actions > a.cc26-summary-qu
 body.cc26-active #resumo-produto .cc26-summary-quote-actions > a.botao-comprar{background:#0868ff!important}
 body.cc26-active #resumo-produto .cc26-summary-quote-whatsapp .cc26-icon{width:16px;height:16px;flex:0 0 16px}
 body.cc26-active #resumo-produto .cc26-summary-quote-actions > a:hover{filter:brightness(.96)}
+
+/* Cabcom 2.2.27 — navegação mais leve e vitrines sem corte lateral. */
+body.cc26-active #cc26-new-header .cc26-site-header__navlink{
+  font-size:12px!important;font-weight:500!important;
+}
+@media(min-width:1121px){
+  body.cc26-active #cc26-new-header .cc26-site-header__list{
+    column-gap:clamp(16px,1.4vw,27px);row-gap:2px;
+  }
+}
+@media(max-width:1120px){
+  body.cc26-active #cc26-new-header .cc26-site-header__list > .cc26-site-header__navitem > .cc26-site-header__navlink{
+    padding-block:15px!important;
+  }
+}
+
+/* A margem do tema antigo ficava fora da área medida pelo Owl, fazendo
+   o card anterior invadir a janela. A distância passa a ser nativa (margin). */
+body.cc26-active #corpo .produtos-carrossel:has(>.owl-stage-outer){
+  position:relative!important;overflow:visible!important;
+}
+body.cc26-active #corpo .produtos-carrossel > .owl-stage-outer{
+  overflow:hidden!important;margin:0!important;padding:0!important;
+}
+body.cc26-active #corpo .produtos-carrossel .owl-stage > .owl-item{
+  box-sizing:border-box!important;padding:5px 0 12px!important;
+  min-width:0!important;
+}
+body.cc26-active #corpo .produtos-carrossel .owl-item .listagem-item{
+  box-sizing:border-box!important;margin:0!important;min-width:0!important;
+  width:100%!important;max-width:100%!important;
+}
+body.cc26-active #corpo .cc26-card-two-cta{
+  isolation:isolate;
+}
+body.cc26-active #corpo .cc26-card-two-cta .produto-sobrepor{
+  z-index:1!important;
+}
+body.cc26-active #corpo .cc26-card-two-cta > .cc26-card-quote-actions{
+  z-index:20!important;pointer-events:auto!important;
+}
+body.cc26-active #corpo .cc26-card-two-cta .cc26-card-quote-actions a{
+  cursor:pointer!important;touch-action:manipulation;
+}
+body.cc26-active #corpo .cc26-card-two-cta .cc26-card-quote-actions a[aria-busy="true"]{
+  opacity:.75!important;cursor:progress!important;
+}
+
+/* Setas em suas próprias áreas, sem interceptar a imagem ou os dois CTAs. */
+body.cc26-active #corpo .produtos-carrossel > .owl-nav:not(.disabled){
+  position:absolute!important;inset:0!important;
+  margin:0!important;padding:0!important;
+  width:100%!important;height:100%!important;
+  pointer-events:none!important;z-index:25!important;
+}
+body.cc26-active #corpo .produtos-carrossel > .owl-nav :is(.owl-prev,.owl-next){
+  display:grid!important;place-items:center!important;
+  box-sizing:border-box!important;position:absolute!important;
+  top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;
+  width:34px!important;height:42px!important;min-width:0!important;
+  margin:0!important;padding:0!important;
+  pointer-events:auto!important;
+}
+body.cc26-active #corpo .produtos-carrossel > .owl-nav .owl-prev{left:-39px!important;right:auto!important}
+body.cc26-active #corpo .produtos-carrossel > .owl-nav .owl-next{right:-39px!important;left:auto!important}
+@media(min-width:850px) and (max-width:1849px){
+  body.cc26-active #corpo .produtos-carrossel:has(>.owl-stage-outer),
+  body.cc26-active #corpo .cc26-page-carousel{
+    box-sizing:border-box!important;width:calc(100% - 80px)!important;
+    margin-inline:auto!important;
+  }
+  body.cc26-active #corpo .cc26-page-carousel .cc26-page-arrow--prev{left:-36px!important;right:auto!important}
+  body.cc26-active #corpo .cc26-page-carousel .cc26-page-arrow--next{right:-36px!important;left:auto!important}
+}
+/* No celular, os dois cards mantêm a largura útil: setas abaixo. */
+@media(max-width:849px){
+  body.cc26-active #corpo .produtos-carrossel > .owl-nav:not(.disabled),
+  body.cc26-active #corpo .cc26-page-carousel .cc26-page-controls:not([hidden]){
+    position:static!important;display:flex!important;justify-content:center!important;
+    align-items:center!important;gap:14px!important;
+    width:auto!important;height:auto!important;margin:4px 0 0!important;padding:0!important;
+    pointer-events:auto!important;
+  }
+  body.cc26-active #corpo .produtos-carrossel > .owl-nav :is(.owl-prev,.owl-next),
+  body.cc26-active #corpo .cc26-page-carousel .cc26-page-arrow{
+    position:static!important;inset:auto!important;transform:none!important;translate:none!important;
+    width:36px!important;height:36px!important;margin:0!important;
+  }
+}
