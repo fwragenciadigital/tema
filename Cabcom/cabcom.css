@@ -4368,6 +4368,8 @@ body.cc26-active #corpo.cc26-native-home .cc26-presentation{
 
 /* Cabcom 2.2.29 — raio vazado aprovado na prévia HTML.
    Três superfícies independentes: branco, verde e azul. Sem preenchimento no vão. */
+/* 2.2.30: manter o novo raio exclusivamente a partir de 768px; mobile usa o CSS original. */
+@media(min-width:768px){
 body.cc26-active #cc26-new-header.cc26-site-header{
   background:transparent!important;
 }
@@ -4427,49 +4429,4 @@ body.cc26-active:has(#corpo.cc26-native-home):has(.cc26-native-hero,.cc26-hero) 
   }
   body.cc26-active #cc26-new-header .cc26-site-header__actions{padding-left:12px}
 }
-@media(max-width:767px){
-  body.cc26-active #cc26-new-header .cc26-site-header__inner{
-    --cc26-bolt-edge:clamp(216px,62vw,390px);
-    --cc26-bolt-gap:10px;--cc26-bolt-accent:11px;
-  }
-  body.cc26-active #cc26-new-header .cc26-site-header__inner::before{
-    clip-path:polygon(0 0,var(--cc26-bolt-edge) 0,
-      calc(var(--cc26-bolt-edge) - 9px) 50%,calc(var(--cc26-bolt-edge) + 8px) 46%,
-      calc(var(--cc26-bolt-edge) - 6px) 100%,0 100%)!important;
-  }
-  body.cc26-active #cc26-new-header .cc26-site-header__inner::after{
-    clip-path:polygon(calc(var(--cc26-bolt-edge) + var(--cc26-bolt-gap)) 0,100% 0,100% 100%,
-      calc(var(--cc26-bolt-edge) - 6px) 100%,calc(var(--cc26-bolt-edge) + 19px) 35%,
-      calc(var(--cc26-bolt-edge) + 2px) 39%)!important;
-  }
-  body.cc26-active #cc26-new-header .cc26-site-header__main::before{
-    clip-path:polygon(calc(var(--cc26-bolt-edge) + var(--cc26-bolt-gap) + var(--cc26-bolt-accent)) 0,
-      100% 0,100% 100%,calc(var(--cc26-bolt-edge) - 6px) 100%,
-      calc(var(--cc26-bolt-edge) + 32px) 30%,calc(var(--cc26-bolt-edge) + 13px) 35%)!important;
-  }
-  body.cc26-active #cc26-new-header .cc26-site-header__brand{
-    justify-self:start;justify-content:flex-start!important;
-    padding:7px 0!important;max-width:145px!important;
-  }
-  body.cc26-active #cc26-new-header .cc26-site-header__brand::before,
-  body.cc26-active #cc26-new-header .cc26-site-header__brand::after{content:none!important;display:none!important}
-  body.cc26-active #cc26-new-header .cc26-site-header__toggle{color:#0868f8!important}
-  body.cc26-active #cc26-new-header > .cc26-site-header__actions{
-    background:linear-gradient(105deg,#0872e9,#009acc 66%,#00bca5)!important;
-  }
-  body.cc26-active:has(#corpo.cc26-native-home):has(.cc26-native-hero,.cc26-hero) #cc26-new-header{
-    margin-bottom:-120px!important;
-  }
-}
-
-/* O menu mobile deve abrir abaixo da pesquisa, como na estrutura original. */
-@media(max-width:767px){
-  body.cc26-active #cc26-new-header .cc26-site-header__nav{
-    top:calc(100% + 56px)!important;
-  }
-}
-@media(max-width:350px){
-  body.cc26-active #cc26-new-header .cc26-site-header__brand img{
-    max-width:min(132px,100%)!important;
-  }
 }
