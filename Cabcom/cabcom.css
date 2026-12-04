@@ -4430,3 +4430,29 @@ body.cc26-active:has(#corpo.cc26-native-home):has(.cc26-native-hero,.cc26-hero) 
   body.cc26-active #cc26-new-header .cc26-site-header__actions{padding-left:12px}
 }
 }
+
+/* Cabcom 2.2.31 — foco limpo na busca e raio preenchido no cabeçalho fixo. */
+body.cc26-active #cc26-new-header .cc26-site-header__search input[type="search"],
+body.cc26-active #cc26-new-header .cc26-site-header__search input[type="search"]:is(:focus,:focus-visible,:active){
+  border:0!important;outline:0!important;box-shadow:none!important;
+  background:transparent!important;
+  -webkit-appearance:none;appearance:none;
+}
+body.cc26-active #cc26-new-header .cc26-site-header__search:focus-within{
+  border-color:#fff!important;
+  outline:none!important;box-shadow:none!important;
+  background:rgba(255,255,255,.15)!important;
+}
+@media(min-width:768px){
+  /* A geometria e a altura permanecem iguais nos dois estados:
+     apenas o fundo e o preenchimento do recorte mudam, sem deslocar o conteúdo. */
+  body.cc26-active #cc26-new-header.cc26-header-scrolled .cc26-site-header__inner{
+    background:var(--cc26-bolt-gradient)!important;
+  }
+  body.cc26-active #cc26-new-header.cc26-header-scrolled .cc26-site-header__inner::after{
+    clip-path:polygon(var(--cc26-bolt-edge) 0,100% 0,100% 100%,
+      calc(var(--cc26-bolt-edge) - 8px) 100%,
+      calc(var(--cc26-bolt-edge) + 9px) 46%,
+      calc(var(--cc26-bolt-edge) - 12px) 50%)!important;
+  }
+}
