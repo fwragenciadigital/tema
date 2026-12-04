@@ -6,7 +6,7 @@
 (function (w,d) {
   'use strict';
   if(w.Cabcom2026) return;
-  var VERSION='2.2.26';
+  var VERSION='2.2.27';
   var CDN='https://cdn.awsli.com.br/80/80577/arquivos/';
   var DEFAULTS={
     geral:{ativo:true,publicarNaLoja:false,debug:false},
@@ -962,7 +962,13 @@
       var isEmail=/COTAR\s+POR\s+E.?MAIL|COTAR\s+E.?MAIL/.test(caption)||clicked.matches('.cc26-card-quote-actions__email,.cotar-email,.botao-cotar-email,[data-cc26-cotar-email]');
       var isWhats=clicked.matches('.cc26-card-quote-actions__whatsapp,.cc26-pdp__cta--whatsapp,.cotar-whats a')||!!clicked.closest('.cotar-whats');
       if(!isEmail&&!isWhats)return;
-      var action=officialAddLink(clicked);
+      var card=clicked.closest('.cc26-card-two-cta');
+      var cardCTA=card&&clicked.closest('.cc26-card-quote-actions');
+      var action=officialAddLink(clicked),pdp=cardCTA&&cardProductURL(card);
+      if(cardCTA){
+        var route=cardQuoteRoute(card);
+        if(route)action=officialAddLink(a(route));
+      }
       // A barra flutuante herda a ação nativa atual (incluindo variações).
       if(clicked.matches('.cc26-summary-quote-whatsapp')){
         var summaryQuote=clicked.closest('.comprar').querySelector('a.botao-comprar[href]:not(.cc26-summary-quote-whatsapp)');
@@ -984,38 +990,57 @@
         var scope=clicked.closest('.cc26-card-two-cta,.cc26-pdp__details,.produto');
         if(scope)action=[].slice.call(scope.querySelectorAll('a[href*="/carrinho/produto/"]')).map(officialAddLink).find(Boolean);
       }
-      if(!action)return; // Sem rota oficial: manter a seleção de variantes original.
+      if(!action&&!cardCTA)return; // Preservar a escolha de variante na própria ficha.
       event.preventDefault();event.stopImmediatePropagation();
-      if(adding||modalLoading)return;
+      if(adding||modalLoading||quoteQtyPending)return;
       adding=true;cartSidebarApi.open();
       if(fetchController)fetchController.abort();
       ++fetchSeq;show(null,'loading');
       clicked.classList.add('cc26-quote-adding');clicked.setAttribute('aria-busy','true');
-      w.fetch(action.href,{method:'GET',credentials:'same-origin',cache:'no-store',redirect:'follow',headers:{Accept:'text/html'}})
-      .then(function(response){
+      var requestOptions={method:'GET',credentials:'same-origin',cache:'no-store',redirect:'follow',headers:{Accept:'text/html'}};
+      var attempted=false,variantSelection=false;
+      function readResponse(response){
         if(!response.ok||new URL(response.url,location.href).origin!==location.origin)throw Error('Não foi possível confirmar a inclusão');
         return response.text();
-      }).then(function(html){
+      }
+      function confirmCart(official,rejected){
+        var validQty=official.items.length&&official.items.every(function(it){return Number.isInteger(it.quantity)&&it.quantity>0;});
+        official.count=validQty?official.items.reduce(function(n,it){return n+it.quantity;},0):official.empty?0:null;
+        var id=action&&action.pathname.match(/\/produto\/(\d+)\/adicionar/);
+        var found=id&&official.items.some(function(it){return it.id===id[1];});
+        if(!open){if(official.count!==null){lastOfficialCount=official.count;updateBadge(official.count);}return;}
+        show(official,official.items.length?'items':rejected||!found?'add-error':'empty',rejected||!found);
+      }
+      function readCart(html){
         var doc=new DOMParser().parseFromString(html,'text/html');
-        var official=parseSource(doc,'carrinho');
-        // O endpoint nativo pode retornar HTTP 200 após redirecionar com um erro.
-        // Não confundir uma rejeição explícita com inclusão ou lista vazia.
         var responseArea=doc.querySelector('#corpo')||doc.body;
-        var rejected=/NAO FOI POSSIVEL ADICIONAR O PRODUTO (?:NO|AO) CARRINHO/.test(normalized(responseArea&&responseArea.textContent));
-        if(rejected){
-          official.count=official.items.length&&official.items.every(function(it){return Number.isInteger(it.quantity)&&it.quantity>0;})?
-            official.items.reduce(function(n,it){return n+it.quantity;},0):official.empty?0:null;
-          if(open)show(official,official.items.length?'items':'add-error',true);
-          return;
+        return {official:parseSource(doc,'carrinho'),rejected:/NAO FOI POSSIVEL ADICIONAR O PRODUTO (?:NO|AO) CARRINHO/.test(normalized(responseArea&&responseArea.textContent))};
+      }
+      Promise.resolve().then(async function(){
+        if(!action&&pdp){
+          // Alguns cards relacionados não carregam o identificador até a ficha.
+          // Consultar somente a ação comercial oficial dessa página.
+          var html=await w.fetch(pdp.href,requestOptions).then(readResponse);
+          var doc=new DOMParser().parseFromString(html,'text/html');
+          var details=doc.querySelector('#corpo .produto .principal .acoes-produto,#corpo .produto .acoes-produto,#corpo .cc26-pdp__details .acoes-produto');
+          if(details)action=[].slice.call(details.querySelectorAll('a[href*="/carrinho/produto/"]')).map(officialAddLink).find(Boolean);
+          if(!action){
+            // A plataforma pode exigir escolhas de grade/cor/medida.
+            variantSelection=true;closeSidebar();w.location.assign(pdp.href);return;
+          }
         }
-        if(open&&official.items.length){
-          var quantities=official.items.every(function(it){return Number.isInteger(it.quantity)&&it.quantity>0;});
-          official.count=quantities?official.items.reduce(function(n,it){return n+it.quantity;},0):null;
-          show(official,'items');
-        }else if(open)fetchOfficial(null);
-      }).catch(function(){
-        // Não repetir automaticamente uma inclusão possivelmente concluída.
-        if(open)fetchOfficial(null);
+        if(!action)throw Error('Produto sem rota de inclusão');
+        attempted=true;
+        var result=readCart(await w.fetch(action.href,requestOptions).then(readResponse));
+        if(result.rejected||result.official.items.length||result.official.empty)confirmCart(result.official,result.rejected);
+        else confirmCart(readCart(await w.fetch(url,requestOptions).then(readResponse)).official,false);
+      }).catch(async function(){
+        // Em falha de transporte, consultar a lista oficial, sem repetir a inclusão.
+        if(variantSelection)return;
+        try{
+          var result=readCart(await w.fetch(url,requestOptions).then(readResponse));
+          confirmCart(result.official,!attempted||result.rejected);
+        }catch(e){if(open)show({items:[],count:null},'add-error',true);}
       }).finally(function(){
         adding=false;clicked.classList.remove('cc26-quote-adding');clicked.removeAttribute('aria-busy');
       });
@@ -1611,7 +1636,7 @@
     function timing(desktop){
       var speed=desktop?220:500;
       return {smartSpeed:speed,navSpeed:speed,autoplaySpeed:speed,
-        autoplayTimeout:7500,autoplayHoverPause:true};
+        autoplayTimeout:7500,autoplayHoverPause:true,stagePadding:0,center:false,autoWidth:false,merge:false,margin:desktop?15:10};
     }
     function set(target,settings){
       Object.keys(settings).forEach(function(key){
@@ -1731,6 +1756,26 @@
       w.requestAnimationFrame(sync);
     });
   }
+  // Identifica o produto pela rota nativa, atributo ou classe oficial da LI.
+  // Não aproveitar identificadores de outros elementos (categoria ou favorito).
+  function cardQuoteRoute(card){
+    if(!card)return '';
+    var native=[].slice.call(card.querySelectorAll('a[href*="/carrinho/produto/"]:not(.cc26-card-quote-actions a)')).find(function(anchor){
+      try{var u=new URL(anchor.getAttribute('href'),location.href);return u.origin===location.origin&&/^\/carrinho\/produto\/\d+\/adicionar\/?$/i.test(u.pathname);}catch(e){return false;}
+    });
+    if(native)return native.getAttribute('href');
+    var id=card.getAttribute('data-produto-id')||card.getAttribute('data-product-id')||card.getAttribute('data-id')||'';
+    if(!/^\d+$/.test(id)){
+      var prodClass=String(card.className).match(/(?:^|\s)prod-id-(\d+)(?:\s|$)/);
+      if(prodClass)id=prodClass[1];
+    }
+    return /^\d+$/.test(id)?'/carrinho/produto/'+id+'/adicionar':'';
+  }
+  function cardProductURL(card){
+    var link=card&&card.querySelector('.nome-produto a[href],a.nome-produto[href],.imagem-produto a[href],a.imagem-produto[href],a.produto-nome[href],a.produto-sobrepor[href]');
+    if(!link)return null;
+    try{var u=new URL(link.getAttribute('href'),location.href);return u.origin===location.origin && /^https?:$/.test(u.protocol)&&!/^\/(?:carrinho|conta)(?:\/|$)/.test(u.pathname)?u:null;}catch(e){return null;}
+  }
   function decorateQuoteCards(){
     if(!cfg.catalogo.ativo)return;
     var scope=d.querySelector('#corpo');
@@ -1768,6 +1813,12 @@
          card.querySelector(':scope > .cc26-card-quote-actions')){
         var legacy=card.querySelector('.acoes-produto');
         if(legacy)legacy.classList.add('cc26-card-legacy-visual');
+        var repaired=cardQuoteRoute(card);
+        if(repaired)[].slice.call(card.querySelectorAll('.cc26-card-quote-actions a')).forEach(function(link){
+          if(link.getAttribute('href')!==repaired)link.setAttribute('href',repaired);
+          delete link.dataset.cc26QuoteFallback;
+          link.removeAttribute('target');
+        });
         hideLegacy(card);
         completed++;
         return;
@@ -1794,55 +1845,19 @@
         return /WHATSAPP/.test(normalized(anchor.textContent||anchor.getAttribute('aria-label')||'')) ||
           /wa\.me|api\.whatsapp\.com/i.test(anchor.href||'');
       });
-      var emailExisting=existing.find(function(anchor){
-        return /COTAR\s+POR\s+E.?MAIL|COTAR\s+E.?MAIL|LISTA.*ORCAMENTO/.test(
-          normalized(anchor.textContent||anchor.getAttribute('aria-label')||''));
-      });
-      var addExisting=existing.find(function(anchor){
-        try {
-          var u=new URL(anchor.href,location.href);
-          return u.origin===location.origin &&
-            /^\/carrinho\/produto\/\d+\/adicionar\/?$/i.test(u.pathname);
-        }catch(e){return false;}
-      });
-      // Os dois CTAs do card encaminham para a mesma inclusão ou seleção nativa.
+      // Os dois botões usam sempre a mesma rota oficial. Sem ID disponível,
+      // o clique resolve a ação na ficha, em vez de delegar a "Ver mais".
       if(whatsExisting)whatsExisting.classList.add('cc26-card-legacy-action');
-      var email=emailExisting||addExisting;
-      if(!email){
-        var id=card.getAttribute('data-produto-id')||card.getAttribute('data-product-id')||
-          card.getAttribute('data-id')||
-          card.querySelector('[data-produto-id]')?.getAttribute('data-produto-id')||'';
-        if(/^\d+$/.test(id)){
-          email=a('/carrinho/produto/'+id+'/adicionar','cc26-card-quote-actions__email','');
-        }else{
-          email=a(href,'cc26-card-quote-actions__email','');
-          email.dataset.cc26QuoteFallback='pdp';
-        }
-      }
-      // CTA independente: jamais herda a altura, hover, opacity ou display
-      // da .acoes-produto original. Ações LI ficam disponíveis no DOM.
+      var route=cardQuoteRoute(card);
+      var email=a(route||href,'cc26-card-quote-actions__email','');
+      if(!route)email.dataset.cc26QuoteFallback='pdp';
       var newActions=el('div','cc26-card-quote-actions');
       function visibleCTA(original,kind,label,icon){
         var link=a(original.getAttribute('href')||href,'cc26-card-quote-actions__'+kind);
         link.appendChild(inlineIcon(icon));
         link.appendChild(el('span','',label));
         link.setAttribute('aria-label',label);
-        if(original.target){link.target=original.target;link.rel='noopener noreferrer';}
         if(original.dataset.cc26QuoteFallback)link.dataset.cc26QuoteFallback=original.dataset.cc26QuoteFallback;
-        // Se o tema usar ação própria, delega ao original; a rota de cotação
-        // oficial é interceptada pelo sidebar no clique do link novo.
-        if(existing.indexOf(original)>=0){
-          var nativeURL;
-          try{nativeURL=new URL(original.href,location.href);}catch(e){}
-          var official=nativeURL&&nativeURL.origin===location.origin&&/^\/carrinho\/produto\/\d+\/adicionar\/?$/i.test(nativeURL.pathname);
-          if(!official){
-            link.addEventListener('click',function(ev){
-              if(ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey)return;
-              ev.preventDefault();original.click();
-            });
-          }
-          original.classList.add('cc26-card-legacy-action');
-        }
         return link;
       }
       newActions.appendChild(visibleCTA(email,'whatsapp','Cotar por WhatsApp','phone'));
