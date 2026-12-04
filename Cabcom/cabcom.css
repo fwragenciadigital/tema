@@ -4323,3 +4323,45 @@ body.cc26-active #corpo .produtos-carrossel > .owl-nav .owl-next{right:-39px!imp
     width:36px!important;height:36px!important;margin:0!important;
   }
 }
+
+/* Cabcom 2.2.28 — miniaturas do orçamento e sobreposição da apresentação. */
+body.cc26-active .cc26-cart-sidebar__thumb{
+  box-sizing:border-box!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  padding:8px!important;min-width:0!important;min-height:0!important;
+  position:relative!important;overflow:hidden!important;background:#fff!important;
+}
+body.cc26-active .cc26-cart-sidebar__thumb img{
+  box-sizing:border-box!important;position:static!important;inset:auto!important;
+  display:block!important;float:none!important;flex:0 1 auto!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  max-width:100%!important;max-height:100%!important;
+  margin:0!important;padding:0!important;border:0!important;
+  object-fit:contain!important;object-position:center center!important;
+  transform:none!important;translate:none!important;scale:1!important;
+  image-rendering:auto!important;vertical-align:middle!important;
+}
+body.cc26-active .cc26-benefits{
+  position:relative;
+  z-index:1;
+  min-height:174px;
+  padding:18px 0 35px!important;
+  background:linear-gradient(180deg,rgba(0,179,143,.92),rgba(0,98,94,.78) 64%,rgba(0,13,25,.97))!important;
+}
+body.cc26-active #corpo.cc26-native-home .cc26-presentation{
+  margin-top:-174px!important;
+  min-height:clamp(520px,38vw,950px);
+  padding-top:6%!important;
+}
+@media(min-width:768px){
+  body.cc26-active #corpo.cc26-native-home .cc26-presentation__layout{
+    min-height:clamp(520px,38vw,950px);
+  }
+}
+@media(max-width:767px){
+  body.cc26-active .cc26-cart-sidebar__thumb{padding:6px!important}
+  /* Preservar a composição vertical e evitar que a faixa cubra o texto. */
+  body.cc26-active #corpo.cc26-native-home .cc26-presentation{
+    margin-top:0!important;min-height:0;padding-top:0!important;
+  }
+}
