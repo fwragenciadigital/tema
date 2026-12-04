@@ -4387,7 +4387,7 @@ body.cc26-active #cc26-new-header .cc26-site-header__main::before{
   height:auto!important;max-width:none!important;transform:none!important;
 }
 body.cc26-active #cc26-new-header .cc26-site-header__inner::before{
-  inset:0!important;width:100%!important;z-index:-2;
+  inset:0!important;width:100%!important;z-index:-3;
   background:#fff!important;
   clip-path:polygon(0 0,var(--cc26-bolt-edge) 0,
     calc(var(--cc26-bolt-edge) - 12px) 50%,
@@ -4395,7 +4395,7 @@ body.cc26-active #cc26-new-header .cc26-site-header__inner::before{
     calc(var(--cc26-bolt-edge) - 8px) 100%,0 100%)!important;
 }
 body.cc26-active #cc26-new-header .cc26-site-header__inner::after{
-  inset:0!important;width:100%!important;z-index:-1;
+  inset:0!important;width:100%!important;z-index:-2;
   background:linear-gradient(180deg,#00cd9f,#00ad92)!important;
   clip-path:polygon(calc(var(--cc26-bolt-edge) + var(--cc26-bolt-gap)) 0,100% 0,100% 100%,
     calc(var(--cc26-bolt-edge) - 8px) 100%,
@@ -4459,5 +4459,17 @@ body.cc26-active:has(#corpo.cc26-native-home):has(.cc26-native-hero,.cc26-hero) 
   }
   body.cc26-active:has(#corpo.cc26-native-home):has(.cc26-native-hero,.cc26-hero) #cc26-new-header{
     margin-bottom:-120px!important;
+  }
+}
+
+/* O menu mobile deve abrir abaixo da pesquisa, como na estrutura original. */
+@media(max-width:767px){
+  body.cc26-active #cc26-new-header .cc26-site-header__nav{
+    top:calc(100% + 56px)!important;
+  }
+}
+@media(max-width:350px){
+  body.cc26-active #cc26-new-header .cc26-site-header__brand img{
+    max-width:min(132px,100%)!important;
   }
 }
