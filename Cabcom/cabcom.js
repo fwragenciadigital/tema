@@ -6,7 +6,7 @@
 (function (w,d) {
   'use strict';
   if(w.Cabcom2026) return;
-  var VERSION='2.2.27';
+  var VERSION='2.2.28';
   var CDN='https://cdn.awsli.com.br/80/80577/arquivos/';
   var DEFAULTS={
     geral:{ativo:true,publicarNaLoja:false,debug:false},
@@ -691,7 +691,21 @@
           var item=el('article','cc26-cart-sidebar__item');
           var thumb=el('div','cc26-cart-sidebar__thumb');
           if(it.image){
-            var im=el('img');im.src=it.image;im.alt=it.name;im.loading='lazy';im.decoding='async';
+            var im=el('img');im.alt=it.name;im.loading='lazy';im.decoding='async';
+            // Solicitar a variante maior somente para imagens de produto do CDN LI.
+            // Manter a URL nativa como fallback caso a variante não exista.
+            var thumbURL=it.image;
+            try{
+              var thumbSource=new URL(it.image,location.href);
+              var thumbSize=thumbSource.pathname.match(/^\/(\d+)x(\d+)\/(\d+\/\d+\/produto\/)/i);
+              if(thumbSource.hostname==='cdn.awsli.com.br'&&thumbSize&&
+                 (Number(thumbSize[1])<300||Number(thumbSize[2])<300)){
+                thumbSource.pathname=thumbSource.pathname.replace(/^\/\d+x\d+\//,'/300x300/');
+                thumbURL=thumbSource.href;
+              }
+            }catch(e){}
+            if(thumbURL!==it.image)im.addEventListener('error',function(){im.src=it.image;},{once:true});
+            im.src=thumbURL;
             thumb.appendChild(im);
           }else thumb.appendChild(inlineIcon('cart'));
           var info=el('div','cc26-cart-sidebar__info');
