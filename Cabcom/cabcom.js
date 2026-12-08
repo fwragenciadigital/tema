@@ -138,6 +138,7 @@
       trash:'<path d="M3 6h18M8 6V3h8v3M5 6l1 14h12l1-14M10 10v6M14 10v6"/>',
       menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
       arrow:'<path d="m9 5 7 7-7 7"/>',
+      diagonal:'<path d="M7 17 17 7M7 7h10v10"/>',
       truck:'<path d="M3 5h11v11H3zM14 9h4l3 4v3h-7M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>',
       credit:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h5"/>',
       tag:'<path d="M20.5 13.4 13 20.9 3 11V3h8l9.5 10.4Z"/><circle cx="7.5" cy="7.5" r="1.2"/>',
@@ -370,6 +371,11 @@
       task.then(function(items){if(!items.length)cache.delete(category);},function(){cache.delete(category);});
       return task;
     }
+    function featureLink(url,klass,text){
+      var link=a(url,klass,text),icon=inlineIcon('diagonal');
+      icon.style.cssText='width:11px;height:11px;margin-left:4px;vertical-align:-1px';
+      link.appendChild(icon);return link;
+    }
     function renderFeature(row,product,pending){
       var name=label(row),category=rootLink(row).href;
       var restoreFocus=feature.contains(d.activeElement);
@@ -384,12 +390,12 @@
         }else photo.appendChild(el('span','','Foto disponível na página do produto.'));
         feature.appendChild(photo);
         feature.appendChild(el('h3','cc26-mega-menu__product-title',product.name));
-        feature.appendChild(a(product.url,'cc26-mega-menu__cta','Ver produto ↗'));
+        feature.appendChild(featureLink(product.url,'cc26-mega-menu__cta','Ver produto'));
       }else{
         var note=el('p','cc26-mega-menu__empty',pending?'Carregando produto da categoria…':'Nenhum produto disponível para destaque.');
         note.setAttribute('role','status');feature.appendChild(note);
       }
-      var categoryLink=a(category,'cc26-mega-menu__category-link','Ver categoria: '+name+' ↗');
+      var categoryLink=featureLink(category,'cc26-mega-menu__category-link','Ver categoria: '+name);
       feature.appendChild(categoryLink);if(restoreFocus)categoryLink.focus();
     }
     function selectSub(row){
