@@ -4502,8 +4502,9 @@ body.cc26-active #cc26-new-header.cc26-mega-ready .cc26-mega-menu__nav-arrow{dis
   }
   body.cc26-active #cc26-new-header.cc26-mega-ready .cc26-mega-menu{
     box-sizing:border-box!important;position:absolute;top:100%;
-    left:var(--cc26-mega-left,16px);right:auto;width:min(1400px,calc(100vw - 32px));max-width:calc(100vw - 32px);margin-inline:0;
-    z-index:40;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);
+    left:var(--cc26-mega-left,16px);right:auto;width:var(--cc26-mega-full-width,min(1400px,calc(100vw - 32px)));max-width:calc(100vw - 32px);margin-inline:0;
+    z-index:40;display:grid;grid-template-columns:var(--cc26-mega-sub-width,320px) var(--cc26-mega-option-width,300px) minmax(0,1fr);
+    transition:width 240ms cubic-bezier(.2,.7,.2,1),grid-template-columns 240ms cubic-bezier(.2,.7,.2,1);
     height:min(472px,calc(100dvh - 146px));min-height:0;
     border:0!important;border-radius:0!important;
     background:#fff;color:#142b43;overflow:hidden;
@@ -4511,7 +4512,20 @@ body.cc26-active #cc26-new-header.cc26-mega-ready .cc26-mega-menu__nav-arrow{dis
     font-family:"Quicksand",Arial,Helvetica,sans-serif;
   }
   body.cc26-active #cc26-new-header.cc26-mega-ready .cc26-mega-menu.cc26-mega-no-options{
-    width:min(980px,calc(100vw - 32px));grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);
+    width:var(--cc26-mega-base-width,min(980px,calc(100vw - 32px)));grid-template-columns:var(--cc26-mega-sub-width,320px) 0px minmax(0,1fr);
+  }
+  body.cc26-active #cc26-new-header.cc26-mega-ready .cc26-mega-menu__options{
+    overflow:hidden;opacity:1;visibility:visible;transform:translateX(0);
+    transition:opacity 220ms ease,transform 220ms ease;
+  }
+  body.cc26-active #cc26-new-header.cc26-mega-ready .cc26-mega-menu.cc26-mega-no-options .cc26-mega-menu__options{
+    opacity:0;visibility:hidden;pointer-events:none;transform:translateX(-8px);border-right:0!important;
+  }
+  body.cc26-active #cc26-new-header.cc26-mega-ready .cc26-mega-menu.cc26-mega-reset,
+  body.cc26-active #cc26-new-header.cc26-mega-ready .cc26-mega-menu.cc26-mega-reset .cc26-mega-menu__options{transition:none!important}
+  @media(prefers-reduced-motion:reduce){
+    body.cc26-active #cc26-new-header.cc26-mega-ready .cc26-mega-menu,
+    body.cc26-active #cc26-new-header.cc26-mega-ready .cc26-mega-menu__options{transition:none!important;transform:none!important}
   }
   body.cc26-active #cc26-new-header.cc26-mega-ready .cc26-mega-menu__level[hidden]{display:none!important}
   body.cc26-active #cc26-new-header.cc26-mega-ready .cc26-mega-menu__level{
