@@ -4502,16 +4502,16 @@ body.cc26-active #cc26-new-header.cc26-mega-ready .cc26-mega-menu__nav-arrow{dis
   }
   body.cc26-active #cc26-new-header.cc26-mega-ready .cc26-mega-menu{
     box-sizing:border-box!important;position:absolute;top:100%;
-    left:clamp(16px,2vw,50px);right:clamp(16px,2vw,50px);
-    z-index:40;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr);
+    left:0;right:0;width:calc(100% - 32px);max-width:1400px;margin-inline:auto;
+    z-index:40;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);
     height:min(472px,calc(100dvh - 146px));min-height:0;
-    border:0!important;border-radius:16px;
+    border:0!important;border-radius:0!important;
     background:#fff;color:#142b43;overflow:hidden;
     box-shadow:0 16px 50px #071e4c40;text-align:left;
     font-family:"Quicksand",Arial,Helvetica,sans-serif;
   }
   body.cc26-active #cc26-new-header.cc26-mega-ready .cc26-mega-menu.cc26-mega-no-options{
-    grid-template-columns:minmax(0,2fr) minmax(0,1.15fr);
+    width:min(980px,calc(100% - 32px));grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);
   }
   body.cc26-active #cc26-new-header.cc26-mega-ready .cc26-mega-menu__level[hidden]{display:none!important}
   body.cc26-active #cc26-new-header.cc26-mega-ready .cc26-mega-menu__level{
