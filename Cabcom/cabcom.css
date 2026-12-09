@@ -4444,17 +4444,32 @@ body.cc26-active #cc26-new-header .cc26-site-header__search:focus-within{
   outline:none!important;box-shadow:none!important;
   background:rgba(255,255,255,.15)!important;
 }
+/* Cabcom 2.2.39 — preencher exclusivamente o recorte com branco ao rolar.
+   A geometria e as cores do raio e do gradiente permanecem idênticas.
+   Camada branca atrás do raio: contorno complementar com 1px de sobreposição
+   para evitar fissuras de antialiasing. A única propriedade animada é opacity. */
 @media(min-width:768px){
-  /* A geometria e a altura permanecem iguais nos dois estados:
-     apenas o fundo e o preenchimento do recorte mudam, sem deslocar o conteúdo. */
-  body.cc26-active #cc26-new-header.cc26-header-scrolled .cc26-site-header__inner{
-    background:var(--cc26-bolt-gradient)!important;
+  body.cc26-active #cc26-new-header .cc26-site-header__main::after{
+    content:""!important;display:block!important;position:absolute!important;
+    inset:0!important;width:100%!important;height:auto!important;max-width:none!important;
+    z-index:-4;pointer-events:none;transform:none!important;
+    background:#fff!important;
+    clip-path:polygon(0 0,
+      calc(var(--cc26-bolt-edge) + 15 * var(--cc26-bolt-unit) + 1px) 0,
+      calc(var(--cc26-bolt-edge) + 3 * var(--cc26-bolt-unit) + 1px) 40%,
+      calc(var(--cc26-bolt-edge) + 32 * var(--cc26-bolt-unit) + 1px) 37%,
+      calc(var(--cc26-bolt-edge) + 1px) 100%,
+      0 100%)!important;
+    opacity:0!important;
+    transition:opacity 420ms cubic-bezier(.22,.61,.36,1)!important;
   }
-  body.cc26-active #cc26-new-header.cc26-header-scrolled .cc26-site-header__inner::after{
-    clip-path:polygon(var(--cc26-bolt-edge) 0,100% 0,100% 100%,
-      var(--cc26-bolt-edge) 100%,
-      calc(var(--cc26-bolt-edge) + 20 * var(--cc26-bolt-unit)) 47%,
-      calc(var(--cc26-bolt-edge) - 12 * var(--cc26-bolt-unit)) 49%)!important;
+  body.cc26-active #cc26-new-header.cc26-header-scrolled .cc26-site-header__main::after{
+    opacity:1!important;
+  }
+  @media(prefers-reduced-motion:reduce){
+    body.cc26-active #cc26-new-header .cc26-site-header__main::after{
+      transition:none!important;
+    }
   }
 }
 
