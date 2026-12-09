@@ -6,7 +6,7 @@
 (function (w,d) {
   'use strict';
   if(w.Cabcom2026) return;
-  var VERSION='2.2.34';
+  var VERSION='2.2.35';
   var CDN='https://cdn.awsli.com.br/80/80577/arquivos/';
   var DEFAULTS={
     geral:{ativo:true,publicarNaLoja:false,debug:false},
@@ -298,11 +298,25 @@
       level3Column.hidden=!rows.length;
       panel.classList.toggle('cc26-mega-no-options',!rows.length);
       if(rows.length)fill(level3,rows,false);else level3.replaceChildren();
+      positionPanel();
     }
     var feature=el('div','cc26-mega-menu__feature');panel.appendChild(feature);
     inner.appendChild(panel);
     var activeRoot=null,activeSub=null,serial=0,closeTimer=0,loadTimer=0;
     var cache=new Map(),homeHighlights=null;
+    // Ancorar ao início da categoria principal; corrigir apenas colisões com a viewport.
+    function positionPanel(){
+      if(!desktop.matches||!activeRoot||panel.hidden)return;
+      var anchor=activeRoot.getBoundingClientRect();
+      var parent=inner.getBoundingClientRect();
+      var origin=parent.left+inner.clientLeft;
+      var viewport=d.documentElement.clientWidth;
+      var gutter=16;
+      var width=panel.getBoundingClientRect().width;
+      if(!width)return;
+      var left=Math.max(gutter,Math.min(anchor.left,viewport-gutter-width));
+      panel.style.setProperty('--cc26-mega-left',(left-origin)+'px');
+    }
     function rootLink(row){return row.querySelector(':scope > a[href]');}
     function subRows(row){var ul=row&&row.querySelector(':scope > .cc26-site-header__submenu');return ul?[].slice.call(ul.children):[];}
     function label(row){var link=rootLink(row);return menuCategoryLabel(link.getAttribute('data-cc26-category-label')||link.textContent);}
@@ -509,13 +523,14 @@
     function open(row){
       if(!desktop.matches)return;
       w.clearTimeout(closeTimer);
-      if(activeRoot===row&&!panel.hidden)return;
+      if(activeRoot===row&&!panel.hidden){positionPanel();return;}
       w.clearTimeout(loadTimer);
       if(activeRoot){activeRoot.classList.remove('cc26-mega-active');rootLink(activeRoot).setAttribute('aria-expanded','false');}
       activeRoot=row;activeSub=null;var request=++serial;
       row.classList.add('cc26-mega-active');rootLink(row).setAttribute('aria-expanded','true');panel.hidden=false;
       var children=subRows(row);fill(level2,children,true);
       if(children.length)selectSub(children[0]);else syncOptions([]);
+      positionPanel();
       renderFeature(row,null,true);
       loadTimer=w.setTimeout(function(){
         loadProducts(row).then(function(products){
@@ -550,6 +565,19 @@
     }
     if(desktop.addEventListener)desktop.addEventListener('change',syncMode);else if(desktop.addListener)desktop.addListener(syncMode);
     syncMode();
+    var positionFrame=0;
+    function schedulePanelPosition(){
+      if(!activeRoot||panel.hidden||positionFrame)return;
+      positionFrame=w.requestAnimationFrame(function(){positionFrame=0;positionPanel();});
+    }
+    w.addEventListener('resize',schedulePanelPosition,{passive:true});
+    w.addEventListener('scroll',schedulePanelPosition,{passive:true});
+    if(typeof ResizeObserver==='function'){
+      var panelResize=new ResizeObserver(schedulePanelPosition);
+      panelResize.observe(inner);
+      roots.forEach(function(row){panelResize.observe(row);});
+    }
+    if(d.fonts&&d.fonts.ready)d.fonts.ready.then(schedulePanelPosition);
     header.addEventListener('pointerleave',function(event){
       if(event.pointerType==='mouse'&&!panel.contains(d.activeElement)){
         w.clearTimeout(closeTimer);closeTimer=w.setTimeout(close,130);
