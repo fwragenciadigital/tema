@@ -6,7 +6,7 @@
 (function (w,d) {
   'use strict';
   if(w.Cabcom2026) return;
-  var VERSION='2.2.32';
+  var VERSION='2.2.33';
   var CDN='https://cdn.awsli.com.br/80/80577/arquivos/';
   var DEFAULTS={
     geral:{ativo:true,publicarNaLoja:false,debug:false},
@@ -292,11 +292,17 @@
       var list=el('div','cc26-mega-menu__list');column.appendChild(list);panel.appendChild(column);
       return list;
     }
-    var level2=makeLevel('Nível 2 · Subcategorias'),level3=makeLevel('Nível 3 · Opções');
+    var level2=makeLevel('Subcategorias'),level3=makeLevel('Opções');
+    var level3Column=level3.parentElement;level3Column.hidden=true;
+    function syncOptions(rows){
+      level3Column.hidden=!rows.length;
+      panel.classList.toggle('cc26-mega-no-options',!rows.length);
+      if(rows.length)fill(level3,rows,false);else level3.replaceChildren();
+    }
     var feature=el('div','cc26-mega-menu__feature');panel.appendChild(feature);
     inner.appendChild(panel);
     var activeRoot=null,activeSub=null,serial=0,closeTimer=0,loadTimer=0;
-    var cache=new Map(),lastProduct=new Map();
+    var cache=new Map(),homeHighlights=null;
     function rootLink(row){return row.querySelector(':scope > a[href]');}
     function subRows(row){var ul=row&&row.querySelector(':scope > .cc26-site-header__submenu');return ul?[].slice.call(ul.children):[];}
     function label(row){var link=rootLink(row);return menuCategoryLabel(link.getAttribute('data-cc26-category-label')||link.textContent);}
@@ -316,11 +322,12 @@
       }
       return '';
     }
-    function extractProducts(scope,base,allowedIds){
+    function extractProducts(scope,base,allowedIds,markedOnly){
       var result=[],seen=new Set();
       if(!scope)return result;
       [].slice.call(scope.querySelectorAll('.listagem-item')).forEach(function(card){
-        // No fallback do menu legado, aceitar somente produto com vínculo comprovado à categoria.
+        // Nunca confundir destaque de preço, lançamento ou desconto com produto destacado.
+        if(markedOnly&&!card.matches('[data-destaque="true"],[data-destaque="1"],[data-destaque="sim"],[data-produto-destaque="true"],[data-produto-destaque="1"],.produto-destaque,.prod-destaque'))return;
         if(allowedIds&& !allowedIds.some(function(id){return card.classList.contains('prod-cat-'+id);}))return;
         var link=card.querySelector('a.nome-produto[href],.nome-produto a[href]')||card.querySelector('a.produto-sobrepor[href]');
         var image=card.querySelector('.imagem-produto img.imagem-principal,.imagem-produto img');
@@ -330,12 +337,50 @@
         try{
           var href=new URL(link.getAttribute('href'),base);
           if(href.origin!==location.origin||!/^https?:$/.test(href.protocol)||/^\/(?:carrinho|conta)(?:\/|$)/.test(href.pathname)||seen.has(href.href))return;
-          seen.add(href.href);result.push({name:name,url:href.href,image:photoSrc(image,base)});
+          seen.add(href.href);result.push({name:name,url:href.href,image:photoSrc(image,base),categoryIds:String(card.className).split(/\s+/).filter(function(cl){return /^prod-cat-\d+$/.test(cl);}).map(function(cl){return cl.slice(9);})});
         }catch(e){}
       });
-      // Priorizar itens com foto; se a categoria não tiver fotos, manter produtos reais.
-      var withPhoto=result.filter(function(product){return !!product.image;});
-      return withPhoto.length?withPhoto:result;
+      return result;
+    }
+    function categoryIds(row){
+      var native=nativeItems[roots.indexOf(row)];
+      if(!native)return [];
+      return [native].concat([].slice.call(native.querySelectorAll('li[class*="categoria-id-"]'))).map(function(li){
+        var match=String(li.className).match(/(?:^|\s)categoria-id-(\d+)(?:\s|$)/);return match&&match[1];
+      }).filter(Boolean);
+    }
+    function readHighlights(doc,base){
+      var listing=doc.querySelector('#corpo #listagemProdutos,#corpo .listagem');
+      if(!listing)return [];
+      var products=extractProducts(listing,base,null,true);
+      // A LI publica os produtos marcados na vitrine oficial Destaques.
+      [].slice.call(listing.querySelectorAll('.vitrine-destaque,.vitrine-destaques,.titulo-categoria')).forEach(function(node){
+        if(!node.matches('.vitrine-destaque,.vitrine-destaques')&&!/^(PRODUTOS EM DESTAQUE|DESTAQUES|PRODUTOS DESTAQUE)$/.test(normalized(node.textContent)))return;
+        var scope=node.querySelector('.listagem-item')?node:node.nextElementSibling;
+        if(scope&&scope.matches('.produtos-carrossel,.listagem-linha,.vitrine-produtos,.listagem,.vitrine-destaque,.vitrine-destaques'))products=products.concat(extractProducts(scope,base));
+        else if(scope===node)products=products.concat(extractProducts(scope,base));
+      });
+      return products.filter(function(p,i,all){return all.findIndex(function(q){return q.url===p.url;})===i;});
+    }
+    async function readPublicPage(url){
+      var controller=typeof AbortController==='function'?new AbortController():null;
+      var timeout=controller?w.setTimeout(function(){controller.abort();},6500):0;
+      try{
+        var options={method:'GET',credentials:'same-origin',headers:{Accept:'text/html'}};
+        if(controller)options.signal=controller.signal;
+        var response=await w.fetch(url,options);
+        if(!response.ok||new URL(response.url||url,location.href).origin!==location.origin)throw Error('Página indisponível');
+        return {doc:new DOMParser().parseFromString(await response.text(),'text/html'),base:response.url||url};
+      }finally{w.clearTimeout(timeout);}
+    }
+    function getHomeHighlights(){
+      if(homeHighlights)return homeHighlights;
+      homeHighlights=(async function(){
+        if(home)return readHighlights(d,location.href);
+        var page=await readPublicPage(location.origin+'/');
+        return readHighlights(page.doc,page.base);
+      })().catch(function(){homeHighlights=null;return [];});
+      return homeHighlights;
     }
     function loadProducts(row){
       var category=rootLink(row).href;
@@ -343,29 +388,20 @@
       var task=(async function(){
         var url=new URL(category,location.href);
         if(url.origin!==location.origin||!/^https?:$/.test(url.protocol))return [];
-        var controller=typeof AbortController==='function'?new AbortController():null;
-        var timeout=controller?w.setTimeout(function(){controller.abort();},6500):0;
-        var products=[];
-        try{
-          var options={method:'GET',credentials:'same-origin',headers:{Accept:'text/html'}};
-          if(controller)options.signal=controller.signal;
-          var response=await w.fetch(url.href,options);
-          if(!response.ok||new URL(response.url||url.href,location.href).origin!==location.origin)throw Error('Categoria indisponível');
-          var doc=new DOMParser().parseFromString(await response.text(),'text/html');
-          // Nunca usar os produtos de outros menus no cabeçalho retornado pela LI.
-          products=extractProducts(doc.querySelector('#corpo #listagemProdutos,#corpo .listagem'),response.url||url.href);
-        }catch(e){}
-        finally{w.clearTimeout(timeout);}
+        var ids=categoryIds(row),featured=await getHomeHighlights();
+        var products=featured.filter(function(p){return p.categoryIds.some(function(id){return ids.indexOf(id)>=0;});});
         if(!products.length){
-          var native=nativeItems[roots.indexOf(row)];
-          if(native){
-            var ids=[native].concat([].slice.call(native.querySelectorAll('li[class*="categoria-id-"]'))).map(function(li){
-              var match=String(li.className).match(/(?:^|\s)categoria-id-(\d+)(?:\s|$)/);return match&&match[1];
-            }).filter(Boolean);
-            if(ids.length)products=extractProducts(native.querySelector('.menu-produtos'),location.href,ids);
-          }
+          try{
+            var page=await readPublicPage(url.href);
+            var scope=page.doc.querySelector('#corpo #listagemProdutos,#corpo .listagem');
+            var catalog=extractProducts(scope,page.base);
+            var paths=new Set(catalog.map(function(p){return new URL(p.url).pathname.replace(/\/+$/,'');}));
+            products=extractProducts(scope,page.base,null,true).concat(featured.filter(function(p){return paths.has(new URL(p.url).pathname.replace(/\/+$/,''));}));
+          }catch(e){}
         }
-        return products;
+        // Seleção determinística, somente entre destaques comprovados da categoria principal.
+        return products.filter(function(p,i,all){return all.findIndex(function(q){return q.url===p.url;})===i;})
+          .sort(function(a,b){return Number(!!b.image)-Number(!!a.image)||a.url.localeCompare(b.url);});
       })();
       cache.set(category,task);
       task.then(function(items){if(!items.length)cache.delete(category);},function(){cache.delete(category);});
@@ -392,7 +428,7 @@
         feature.appendChild(el('h3','cc26-mega-menu__product-title',product.name));
         feature.appendChild(featureLink(product.url,'cc26-mega-menu__cta','Ver produto'));
       }else{
-        var note=el('p','cc26-mega-menu__empty',pending?'Carregando produto da categoria…':'Nenhum produto disponível para destaque.');
+        var note=el('p','cc26-mega-menu__empty',pending?'Carregando produto da categoria…':'Nenhum produto em destaque identificado nesta categoria.');
         note.setAttribute('role','status');feature.appendChild(note);
       }
       var categoryLink=featureLink(category,'cc26-mega-menu__category-link','Ver categoria: '+name);
@@ -402,7 +438,7 @@
       if(activeSub===row)return;
       activeSub=row;
       [].slice.call(level2.children).forEach(function(link){link.classList.toggle('cc26-mega-selected',link._cc26Category===row);});
-      fill(level3,subRows(row),false);
+      syncOptions(subRows(row));
     }
     function fill(list,rows,second){
       list.replaceChildren();list.scrollTop=0;
@@ -435,17 +471,12 @@
       activeRoot=row;activeSub=null;var request=++serial;
       row.classList.add('cc26-mega-active');rootLink(row).setAttribute('aria-expanded','true');panel.hidden=false;
       var children=subRows(row);fill(level2,children,true);
-      if(children.length)selectSub(children[0]);else fill(level3,[],false);
+      if(children.length)selectSub(children[0]);else syncOptions([]);
       renderFeature(row,null,true);
       loadTimer=w.setTimeout(function(){
         loadProducts(row).then(function(products){
           if(request!==serial||activeRoot!==row||panel.hidden)return;
-          var previous=lastProduct.get(rootLink(row).href);
-          var choices=products.length>1?products.filter(function(p){return p.url!==previous;}):products;
-          if(!choices.length)choices=products;
-          var picked=choices.length?choices[Math.floor(Math.random()*choices.length)]:null;
-          if(picked)lastProduct.set(rootLink(row).href,picked.url);
-          renderFeature(row,picked,false);
+          renderFeature(row,products[0]||null,false);
         },function(){if(request===serial&&activeRoot===row)renderFeature(row,null,false);});
       },90);
     }
@@ -454,7 +485,6 @@
       var link=rootLink(row);
       // Mantém a URL nativa e o texto original para a navegação mobile.
       var display=el('span','cc26-mega-menu__label',label(row));display.setAttribute('aria-hidden','true');link.appendChild(display);
-      if(subRows(row).length){var arrow=el('span','cc26-mega-menu__nav-arrow','›');arrow.setAttribute('aria-hidden','true');link.appendChild(arrow);}
       var original=link.firstChild;var text=el('span','cc26-mega-menu__native-label',original.textContent);link.replaceChild(text,original);
       link.setAttribute('aria-label',label(row));
       row.addEventListener('pointerenter',function(event){if(event.pointerType==='mouse')open(row);});
@@ -495,7 +525,7 @@
     // Busca, conta e carrinho não dividem o painel de categorias.
     header.addEventListener('pointerover',function(event){if(event.target.closest('.cc26-site-header__actions,.cc26-site-header__brand,.cc26-site-header__top'))close();});
     header.classList.add('cc26-mega-ready');
-    state.megaMenu='v2-dinamico';
+    state.megaMenu='v2-destaques';
   }
   function enableHeader(){
     if (!cfg.topo.ativo || d.getElementById('cc26-new-header')) return;
