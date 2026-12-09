@@ -4366,8 +4366,9 @@ body.cc26-active #corpo.cc26-native-home .cc26-presentation{
   }
 }
 
-/* Cabcom 2.2.29 — raio vazado aprovado na prévia HTML.
-   Três superfícies independentes: branco, verde e azul. Sem preenchimento no vão. */
+/* Cabcom 2.2.38 — raio redesenhado segundo a referência de 140 x 184.
+   Três contornos convergentes: branco, azul de destaque e gradiente original.
+   O vão entre o branco e o raio permanece transparente no topo. */
 /* 2.2.30: manter o novo raio exclusivamente a partir de 768px; mobile usa o CSS original. */
 @media(min-width:768px){
 body.cc26-active #cc26-new-header.cc26-site-header{
@@ -4377,8 +4378,8 @@ body.cc26-active #cc26-new-header .cc26-site-header__inner{
   position:relative!important;isolation:isolate;
   max-width:none!important;background:transparent!important;
   --cc26-bolt-edge:calc(14.5vw + 20px);
-  --cc26-bolt-gap:13px;
-  --cc26-bolt-accent:14px;
+  --cc26-bolt-unit:.75px;
+  --cc26-bolt-color:#168fff;
   --cc26-bolt-gradient:linear-gradient(105deg,#0872e9 0%,#009acc 66%,#00bca5 100%);
 }
 body.cc26-active #cc26-new-header .cc26-site-header__inner::before,
@@ -4392,17 +4393,17 @@ body.cc26-active #cc26-new-header .cc26-site-header__inner::before{
   inset:0!important;width:100%!important;z-index:-3;
   background:#fff!important;
   clip-path:polygon(0 0,var(--cc26-bolt-edge) 0,
-    calc(var(--cc26-bolt-edge) - 12px) 50%,
-    calc(var(--cc26-bolt-edge) + 9px) 46%,
-    calc(var(--cc26-bolt-edge) - 8px) 100%,0 100%)!important;
+    calc(var(--cc26-bolt-edge) - 12 * var(--cc26-bolt-unit)) 49%,
+    calc(var(--cc26-bolt-edge) + 20 * var(--cc26-bolt-unit)) 47%,
+    var(--cc26-bolt-edge) 100%,0 100%)!important;
 }
 body.cc26-active #cc26-new-header .cc26-site-header__inner::after{
   inset:0!important;width:100%!important;z-index:-2;
-  background:linear-gradient(180deg,#00cd9f,#00ad92)!important;
-  clip-path:polygon(calc(var(--cc26-bolt-edge) + var(--cc26-bolt-gap)) 0,100% 0,100% 100%,
-    calc(var(--cc26-bolt-edge) - 8px) 100%,
-    calc(var(--cc26-bolt-edge) + 26px) 35%,
-    calc(var(--cc26-bolt-edge) + 2px) 39%)!important;
+  background:var(--cc26-bolt-color)!important;
+  clip-path:polygon(calc(var(--cc26-bolt-edge) + 15 * var(--cc26-bolt-unit)) 0,100% 0,100% 100%,
+    var(--cc26-bolt-edge) 100%,
+    calc(var(--cc26-bolt-edge) + 32 * var(--cc26-bolt-unit)) 37%,
+    calc(var(--cc26-bolt-edge) + 3 * var(--cc26-bolt-unit)) 40%)!important;
 }
 body.cc26-active #cc26-new-header .cc26-site-header__main{
   position:static!important;isolation:auto!important;
@@ -4410,10 +4411,10 @@ body.cc26-active #cc26-new-header .cc26-site-header__main{
 body.cc26-active #cc26-new-header .cc26-site-header__main::before{
   inset:0!important;width:100%!important;z-index:-1;
   background:var(--cc26-bolt-gradient)!important;
-  clip-path:polygon(calc(var(--cc26-bolt-edge) + var(--cc26-bolt-gap) + var(--cc26-bolt-accent)) 0,
-    100% 0,100% 100%,calc(var(--cc26-bolt-edge) - 8px) 100%,
-    calc(var(--cc26-bolt-edge) + 43px) 30%,
-    calc(var(--cc26-bolt-edge) + 16px) 35%)!important;
+  clip-path:polygon(calc(var(--cc26-bolt-edge) + 30 * var(--cc26-bolt-unit)) 0,
+    100% 0,100% 100%,calc(var(--cc26-bolt-edge) + 2 * var(--cc26-bolt-unit)) 100%,
+    calc(var(--cc26-bolt-edge) + 54 * var(--cc26-bolt-unit)) 27%,
+    calc(var(--cc26-bolt-edge) + 17 * var(--cc26-bolt-unit)) 30%)!important;
 }
 /* Deixar o banner existente passar atrás do recorte, apenas na home com hero. */
 body.cc26-active:has(#corpo.cc26-native-home):has(.cc26-native-hero,.cc26-hero) #cc26-new-header{
@@ -4422,7 +4423,7 @@ body.cc26-active:has(#corpo.cc26-native-home):has(.cc26-native-hero,.cc26-hero) 
 @media(min-width:768px) and (max-width:1120px){
   body.cc26-active #cc26-new-header .cc26-site-header__inner{
     --cc26-bolt-edge:calc(12.5vw + 32px);
-    --cc26-bolt-gap:10px;--cc26-bolt-accent:10px;
+    --cc26-bolt-unit:.55px;
   }
   body.cc26-active:has(#corpo.cc26-native-home):has(.cc26-native-hero,.cc26-hero) #cc26-new-header{
     margin-bottom:-70px!important;
@@ -4451,9 +4452,9 @@ body.cc26-active #cc26-new-header .cc26-site-header__search:focus-within{
   }
   body.cc26-active #cc26-new-header.cc26-header-scrolled .cc26-site-header__inner::after{
     clip-path:polygon(var(--cc26-bolt-edge) 0,100% 0,100% 100%,
-      calc(var(--cc26-bolt-edge) - 8px) 100%,
-      calc(var(--cc26-bolt-edge) + 9px) 46%,
-      calc(var(--cc26-bolt-edge) - 12px) 50%)!important;
+      var(--cc26-bolt-edge) 100%,
+      calc(var(--cc26-bolt-edge) + 20 * var(--cc26-bolt-unit)) 47%,
+      calc(var(--cc26-bolt-edge) - 12 * var(--cc26-bolt-unit)) 49%)!important;
   }
 }
 
